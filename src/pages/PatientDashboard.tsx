@@ -3533,117 +3533,11 @@ function ProfileSection({
           </div>
         </div>
 
-        {/* Module B: Nationality & Place of Origin */}
-        <div>
-          <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-800">
-            <Globe className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-base font-bold text-white">2. Nationality & Place of Origin</h3>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Country of Origin *</label>
-              <input
-                type="text"
-                placeholder="e.g. Nigeria, Ghana, United Kingdom, USA"
-                value={countryOfOrigin}
-                onChange={e => setCountryOfOrigin(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Place / State of Origin *</label>
-              <input
-                type="text"
-                placeholder="e.g. Ogun State, Lagos State, Texas"
-                value={placeOfOrigin}
-                onChange={e => setPlaceOfOrigin(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Primary Language</label>
-              <input
-                type="text"
-                placeholder="e.g. English, Yoruba, French"
-                value={primaryLanguage}
-                onChange={e => setPrimaryLanguage(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Module C: Residential Address (Where you live) */}
-        <div>
-          <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-800">
-            <Home className="w-4 h-4 text-teal-400" />
-            <h3 className="text-base font-bold text-white">3. Residential Address (Where You Live)</h3>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Residential Street Address *</label>
-              <input
-                type="text"
-                placeholder="e.g. Plot 12, Admiralty Way, Lekki Phase 1"
-                value={residentialAddress}
-                onChange={e => setResidentialAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">City / Town *</label>
-              <input
-                type="text"
-                placeholder="e.g. Ikeja, Lagos"
-                value={city}
-                onChange={e => setCity(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">State / Province *</label>
-              <input
-                type="text"
-                placeholder="e.g. Lagos State"
-                value={state}
-                onChange={e => setState(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Country of Residence *</label>
-              <input
-                type="text"
-                placeholder="e.g. Nigeria"
-                value={countryOfResidence}
-                onChange={e => setCountryOfResidence(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Postal / ZIP Code</label>
-              <input
-                type="text"
-                placeholder="e.g. 100001"
-                value={postalCode}
-                onChange={e => setPostalCode(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Module D: Clinical Profile */}
+        {/* Module B: Clinical & Biological Profile (Primary Medical Data) */}
         <div>
           <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-800">
             <HeartPulse className="w-4 h-4 text-rose-400" />
-            <h3 className="text-base font-bold text-white">4. Clinical & Biological Profile</h3>
+            <h3 className="text-base font-bold text-white">2. Clinical & Biological Profile</h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
@@ -3722,100 +3616,211 @@ function ProfileSection({
           </div>
         </div>
 
-        {/* Module E: Next of Kin Dossier (Where your next of kin lives) */}
-        <div>
-          <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-800">
-            <Users className="w-4 h-4 text-indigo-400" />
-            <h3 className="text-base font-bold text-white">5. Next of Kin Dossier (Where Next of Kin Lives)</h3>
+        {/* Progressive Disclosure (Hick's Law Rule 3: Hide unneeded options until requested) */}
+        <details className="group rounded-2xl bg-slate-950/40 border border-slate-800 p-4 transition">
+          <summary className="flex items-center justify-between cursor-pointer font-bold text-sm text-slate-300 hover:text-white select-none">
+            <div className="flex items-center gap-2">
+              <Home className="w-4 h-4 text-teal-400" />
+              <span>Additional Residential, Origin & Next-of-Kin Information</span>
+              <span className="text-[10px] text-teal-400 bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded-full font-normal">Optional</span>
+            </div>
+            <ChevronDown className="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" />
+          </summary>
+
+          <div className="mt-5 space-y-6 pt-4 border-t border-slate-800/80">
+            {/* Nationality & Place of Origin */}
+            <div>
+              <h4 className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-3">Nationality & Place of Origin</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Country of Origin</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Nigeria, Ghana, USA"
+                    value={countryOfOrigin}
+                    onChange={e => setCountryOfOrigin(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Place / State of Origin</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Ogun State, Lagos State, Texas"
+                    value={placeOfOrigin}
+                    onChange={e => setPlaceOfOrigin(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Primary Language</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. English, Yoruba, French"
+                    value={primaryLanguage}
+                    onChange={e => setPrimaryLanguage(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Residential Address */}
+            <div>
+              <h4 className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-3">Residential Address (Where You Live)</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Residential Street Address</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Plot 12, Admiralty Way, Lekki Phase 1"
+                    value={residentialAddress}
+                    onChange={e => setResidentialAddress(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">City / Town</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Ikeja, Lagos"
+                    value={city}
+                    onChange={e => setCity(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">State / Province</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Lagos State"
+                    value={state}
+                    onChange={e => setState(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Country of Residence</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Nigeria"
+                    value={countryOfResidence}
+                    onChange={e => setCountryOfResidence(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Postal / ZIP Code</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 100001"
+                    value={postalCode}
+                    onChange={e => setPostalCode(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Next of Kin Dossier */}
+            <div>
+              <h4 className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-3">Next of Kin Dossier</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Full Name</label>
+                  <input
+                    type="text"
+                    placeholder="Full Legal Name"
+                    value={nextOfKinName}
+                    onChange={e => setNextOfKinName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Relationship</label>
+                  <select
+                    value={nextOfKinRelationship}
+                    onChange={e => setNextOfKinRelationship(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  >
+                    <option value="Spouse">Spouse</option>
+                    <option value="Parent">Parent (Mother / Father)</option>
+                    <option value="Sibling">Sibling (Brother / Sister)</option>
+                    <option value="Child">Child (Son / Daughter)</option>
+                    <option value="Guardian">Legal Guardian</option>
+                    <option value="Relative">Relative / Family Member</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Phone Number</label>
+                  <input
+                    type="tel"
+                    placeholder="Phone number"
+                    value={nextOfKinPhone}
+                    onChange={e => setNextOfKinPhone(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Email</label>
+                  <input
+                    type="email"
+                    placeholder="email@domain.com"
+                    value={nextOfKinEmail}
+                    onChange={e => setNextOfKinEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Residential Street Address</label>
+                  <input
+                    type="text"
+                    placeholder="Where does your next of kin reside?"
+                    value={nextOfKinAddress}
+                    onChange={e => setNextOfKinAddress(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin City / Town</label>
+                  <input
+                    type="text"
+                    placeholder="City / Town"
+                    value={nextOfKinCity}
+                    onChange={e => setNextOfKinCity(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin State & Country</label>
+                  <input
+                    type="text"
+                    placeholder="State, Country (e.g. Lagos, Nigeria)"
+                    value={nextOfKinState ? `${nextOfKinState}, ${nextOfKinCountry}` : nextOfKinCountry}
+                    onChange={e => {
+                      const parts = e.target.value.split(',');
+                      setNextOfKinState(parts[0]?.trim() || '');
+                      if (parts[1]) setNextOfKinCountry(parts[1].trim());
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Full Name *</label>
-              <input
-                type="text"
-                placeholder="Full Legal Name"
-                value={nextOfKinName}
-                onChange={e => setNextOfKinName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Relationship *</label>
-              <select
-                value={nextOfKinRelationship}
-                onChange={e => setNextOfKinRelationship(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              >
-                <option value="Spouse">Spouse</option>
-                <option value="Parent">Parent (Mother / Father)</option>
-                <option value="Sibling">Sibling (Brother / Sister)</option>
-                <option value="Child">Child (Son / Daughter)</option>
-                <option value="Guardian">Legal Guardian</option>
-                <option value="Relative">Relative / Family Member</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Phone Number *</label>
-              <input
-                type="tel"
-                placeholder="Phone number"
-                value={nextOfKinPhone}
-                onChange={e => setNextOfKinPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Email</label>
-              <input
-                type="email"
-                placeholder="email@domain.com"
-                value={nextOfKinEmail}
-                onChange={e => setNextOfKinEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin Residential Street Address *</label>
-              <input
-                type="text"
-                placeholder="Where does your next of kin reside?"
-                value={nextOfKinAddress}
-                onChange={e => setNextOfKinAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin City / Town</label>
-              <input
-                type="text"
-                placeholder="City / Town"
-                value={nextOfKinCity}
-                onChange={e => setNextOfKinCity(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Next of Kin State & Country</label>
-              <input
-                type="text"
-                placeholder="State, Country (e.g. Lagos, Nigeria)"
-                value={nextOfKinState ? `${nextOfKinState}, ${nextOfKinCountry}` : nextOfKinCountry}
-                onChange={e => {
-                  const parts = e.target.value.split(',');
-                  setNextOfKinState(parts[0]?.trim() || '');
-                  if (parts[1]) setNextOfKinCountry(parts[1].trim());
-                }}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:border-teal-400 outline-none"
-              />
-            </div>
-          </div>
-        </div>
+        </details>
 
         <div className="flex justify-end pt-4 border-t border-slate-800">
           <button

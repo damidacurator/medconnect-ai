@@ -5,6 +5,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { generateTempId, normalizeInput, safeJsonParse } from '@/lib/utils';
 
 export interface ChatMessage {
   id: string;
@@ -207,11 +208,11 @@ export async function sendChatMessage(
   content: string,
   senderRole: 'patient' | 'doctor'
 ): Promise<ChatMessage> {
-  const trimmed = content.trim();
+  const trimmed = normalizeInput(content);
   if (!trimmed) throw new Error('Empty message content');
 
   const now = new Date();
-  const tempId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const tempId = generateTempId();
   const messageItem: ChatMessage = {
     id: tempId,
     senderId,

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { generateTempId, normalizeInput, safeJsonParse } from '@/lib/utils';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://vynofomluylylbnhtvnq.supabase.co';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5bm9mb21sdXlseWxibmh0dm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MDI4NDgsImV4cCI6MjA5MTM3ODg0OH0.80PUb5BalvtN0PpjcWIbUnz9SmvVkdQ6NlshYzKLBjI';
@@ -882,7 +883,7 @@ export async function saveConsultationRecord(record: ConsultationRecord): Promis
       const existingRx = Array.isArray(existingMeta.prescriptions) ? existingMeta.prescriptions : [];
       const newRx = (enriched.prescriptions || []).map(rx => ({
         ...rx,
-        id: rx.id || `rx-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+        id: rx.id || `rx-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
         doctor: enriched.doctorName,
         date: enriched.date,
         emrCode: enriched.emrCode,
@@ -894,7 +895,7 @@ export async function saveConsultationRecord(record: ConsultationRecord): Promis
       const existingLabs = Array.isArray(existingMeta.lab_orders) ? existingMeta.lab_orders : [];
       const newLabs = (enriched.labOrders || []).map(l => ({
         ...l,
-        id: l.id || `lab-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+        id: l.id || `lab-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
         doctor: enriched.doctorName,
         date: enriched.date,
         emrCode: enriched.emrCode,

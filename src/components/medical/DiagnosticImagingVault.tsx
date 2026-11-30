@@ -163,6 +163,32 @@ export const DiagnosticImagingVault: React.FC<DiagnosticImagingVaultProps> = ({
       return;
     }
 
+    // Allowed safe medical imaging types: JPEG, PNG, WEBP, PDF, DICOM (.dcm)
+    // Strictly disallows XML/SVG files to prevent Security Item #18 (XXE file read & injection)
+    const ALLOWED_MIME_TYPES = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'application/pdf',
+      'application/dicom',
+    ];
+    const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.pdf', '.dcm', '.dicom'];
+    const ext = '.' + (file.name.split('.').pop()?.toLowerCase() || '');
+
+    const isMimeAllowed = ALLOWED_MIME_TYPES.includes(file.type.toLowerCase()) || file.type === '';
+    const isExtAllowed = ALLOWED_EXTENSIONS.includes(ext);
+
+    if (!isExtAllowed || (file.type && !isMimeAllowed)) {
+      onShowToast(
+        'Unsupported File Format',
+        'Only verified diagnostic formats (JPEG, PNG, WEBP, PDF, DICOM) are allowed. XML and script files are strictly blocked.',
+        'error'
+      );
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
     setSelectedFile(file);
     const reader = new FileReader();
     reader.onload = () => {

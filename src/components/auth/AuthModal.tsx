@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { GlassModal } from '@/components/shared/GlassModal';
 import { supabase, signIn, signUp, resetPassword, signOut as sbSignOut, type UserRole } from '@/lib/supabase';
-import { cn } from '@/lib/utils';
+import { cn, normalizeInput } from '@/lib/utils';
 
 export type AuthMode = 'signin' | 'signup' | 'forgotPassword';
 
@@ -108,10 +108,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setIsLoading(true);
 
     try {
+      // Security Item #20: Normalize Unicode strings with NFKC to prevent spoofing/homograph collisions
+      // Security Item #2: Enforce strict length bounds to prevent buffer overflow & DoS payload attacks
+      const cleanEmail = normalizeInput(email).toLowerCase();
+      const cleanFullName = normalizeInput(fullName);
+
+      if (cleanEmail.length > 100) {
+        throw new Error('Email address must not exceed 100 characters.');
+      }
+      if (password.length > 128) {
+        throw new Error('Password must not exceed 128 characters.');
+      }
+
       /* ── Forgot Password ── */
       if (mode === 'forgotPassword') {
-        if (!email.trim()) throw new Error('Please enter your email address.');
-        await resetPassword(email.trim());
+        if (!cleanEmail) throw new Error('Please enter your email address.');
+        await resetPassword(cleanEmail);
         setResetSuccess(true);
         setIsLoading(false);
         return;
@@ -119,8 +131,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       /* ── Sign In ── */
       if (mode === 'signin') {
-        if (!email.trim() || !password) throw new Error('Please provide your email and password.');
-        const data = await signIn(email.trim(), password);
+        if (!cleanEmail || !password) throw new Error('Please provide your email and password.');
+        const data = await signIn(cleanEmail, password);
         if (!data.user) throw new Error('Sign in failed. No user record returned.');
 
         // Verify registered role from profiles or metadata
@@ -154,15 +166,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       /* ── Sign Up ── */
       if (mode === 'signup') {
-        if (!fullName.trim()) throw new Error('Please enter your full name.');
-        if (!email.trim()) throw new Error('Please enter a valid email address.');
+        if (!cleanFullName) throw new Error('Please enter your full name.');
+        if (cleanFullName.length > 70) throw new Error('Full name must not exceed 70 characters.');
+        if (!cleanEmail) throw new Error('Please enter a valid email address.');
         if (password.length < 8) throw new Error('Password must be at least 8 characters.');
         if (password !== confirmPassword) throw new Error('Passwords do not match.');
 
         await signUp({
-          email: email.trim(),
+          email: cleanEmail,
           password,
-          fullName: fullName.trim(),
+          fullName: cleanFullName,
           role,
           roleSpecificData: {},
         });

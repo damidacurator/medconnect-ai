@@ -10,6 +10,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { generateSecurePin, timingSafeEqualStr, normalizeInput, safeJsonParse } from '@/lib/utils';
 
 export interface AuthorizedDoctor {
   doctorId: string;
@@ -43,11 +44,11 @@ const REGISTRY_STORAGE_KEY = 'medconnect_patient_access_registry';
 const PATIENT_PIN_KEY_PREFIX = 'medconnect_access_pin_';
 
 /**
- * Generate a random 6-digit numeric PIN with 'MED-' prefix
+ * Generate a cryptographically secure 6-digit numeric PIN with 'MED-' prefix.
+ * Mitigates Security Item #13 (Insecure Math.random tokens).
  */
 export function generateRandomPin(): string {
-  const digits = Math.floor(100000 + Math.random() * 900000).toString();
-  return `MED-${digits}`;
+  return generateSecurePin();
 }
 
 /**
@@ -68,7 +69,7 @@ export function getPatientAccessPin(patientId: string): string {
  * Regenerate a new PIN for a patient (invalidates previous codes)
  */
 export function regeneratePatientAccessPin(patientId: string, currentPatientData?: Partial<PatientAccessRecord>): string {
-  const newPin = generateRandomPin();
+  const newPin = generateSecurePin();
   const key = `${PATIENT_PIN_KEY_PREFIX}${patientId}`;
   localStorage.setItem(key, newPin);
 
@@ -83,15 +84,12 @@ export function regeneratePatientAccessPin(patientId: string, currentPatientData
 }
 
 /**
- * Get the full registry from localStorage
+ * Get the full registry from localStorage with prototype pollution protection.
+ * Mitigates Security Item #16 (Prototype pollution).
  */
 function getRegistry(): Record<string, PatientAccessRecord> {
-  try {
-    const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
+  const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
+  return safeJsonParse<Record<string, PatientAccessRecord>>(raw, {});
 }
 
 /**
@@ -390,9 +388,53 @@ export async function revokeDoctorAccess(patientId: string, doctorId: string): P
   return true;
 }
 
+const RATE_LIMIT_KEY = 'medconnect_unlock_rate_limit';
+
+function checkUnlockRateLimit(): { blocked: boolean; remainingSeconds?: number } {
+  try {
+    const raw = sessionStorage.getItem(RATE_LIMIT_KEY);
+    if (!raw) return { blocked: false };
+    const { lockUntil } = JSON.parse(raw);
+    const now = Date.now();
+    if (lockUntil && now < lockUntil) {
+      return { blocked: true, remainingSeconds: Math.ceil((lockUntil - now) / 1000) };
+    }
+    if (lockUntil && now >= lockUntil) {
+      sessionStorage.removeItem(RATE_LIMIT_KEY);
+      return { blocked: false };
+    }
+  } catch {
+    // fallback
+  }
+  return { blocked: false };
+}
+
+function recordUnlockFailure() {
+  try {
+    const raw = sessionStorage.getItem(RATE_LIMIT_KEY);
+    const now = Date.now();
+    let attempts = 0;
+    if (raw) {
+      try { attempts = JSON.parse(raw).attempts || 0; } catch { /* ignore */ }
+    }
+    attempts += 1;
+    if (attempts >= 5) {
+      // 30 second cooldown after 5 failed attempts (Mitigates brute-force / code replay)
+      sessionStorage.setItem(RATE_LIMIT_KEY, JSON.stringify({ attempts: 0, lockUntil: now + 30000 }));
+    } else {
+      sessionStorage.setItem(RATE_LIMIT_KEY, JSON.stringify({ attempts, lockUntil: null }));
+    }
+  } catch { /* ignore */ }
+}
+
+function recordUnlockSuccess() {
+  try { sessionStorage.removeItem(RATE_LIMIT_KEY); } catch { /* ignore */ }
+}
+
 /**
  * Doctor unlocks patient records by providing their Patient ID (e.g. PID-9B2F4C1A) or Access Code.
  * Checks local storage and queries Supabase profiles / patient_access_codes in real time.
+ * Mitigates Security Items #2 (length bounding), #5 (brute force), #6 (replay), #14 (timing), #20 (Unicode Spotify attack).
  */
 export async function unlockPatientWithPin(
   idInput: string,
@@ -403,7 +445,8 @@ export async function unlockPatientWithPin(
     specialization: string;
   }
 ): Promise<{ success: boolean; patient?: PatientAccessRecord; error?: string }> {
-  const cleanedId = idInput.trim().toUpperCase();
+  // 1. Unicode NFKC normalization and whitespace trimming (Mitigates #20 Spotify Unicode exploit)
+  const cleanedId = normalizeInput(idInput).toUpperCase();
   if (!cleanedId) {
     return {
       success: false,
@@ -411,18 +454,35 @@ export async function unlockPatientWithPin(
     };
   }
 
+  // 2. Strict length bounds (Mitigates #2 52-char payload buffer / injection)
+  if (cleanedId.length > 50) {
+    return {
+      success: false,
+      error: 'Invalid Patient ID: input exceeds maximum allowed length.',
+    };
+  }
+
+  // 3. Brute force rate limit check (Mitigates #5 batch queries & #6 code replay)
+  const rateLimit = checkUnlockRateLimit();
+  if (rateLimit.blocked) {
+    return {
+      success: false,
+      error: `Security cooldown active: too many failed unlock attempts. Please wait ${rateLimit.remainingSeconds}s.`,
+    };
+  }
+
   const registry = getRegistry();
   const cleanRaw = cleanedId.replace(/^PID-/, '').replace(/-/g, '');
 
-  // 1. Check local registry first
+  // 4. Check local registry first with constant-time equality check (Mitigates #14 Timing attack)
   let record: PatientAccessRecord | undefined =
     registry[cleanedId] ||
     Object.values(registry).find(
       r =>
-        r.patientPid?.toUpperCase() === cleanedId ||
-        r.patientId?.toUpperCase() === cleanedId ||
-        r.accessCode?.toUpperCase() === cleanedId ||
-        r.patientPid?.replace(/^PID-/, '').replace(/-/g, '').toUpperCase() === cleanRaw
+        timingSafeEqualStr(r.patientPid?.toUpperCase() || '', cleanedId) ||
+        timingSafeEqualStr(r.patientId?.toUpperCase() || '', cleanedId) ||
+        timingSafeEqualStr(r.accessCode?.toUpperCase() || '', cleanedId) ||
+        timingSafeEqualStr(r.patientPid?.replace(/^PID-/, '').replace(/-/g, '').toUpperCase() || '', cleanRaw)
     );
 
   // If found in local registry, refresh latest demographics from Supabase Cloud
@@ -590,6 +650,7 @@ export async function unlockPatientWithPin(
   }
 
   if (!record) {
+    recordUnlockFailure();
     return {
       success: false,
       error: `Patient ID "${cleanedId}" not found. Please ensure the patient has created an account and check their exact Patient ID (found at the top of their Overview or Access Control page).`,
@@ -794,6 +855,7 @@ export async function unlockPatientWithPin(
     console.error('Failed to update doctor unlocked cache', err);
   }
 
+  recordUnlockSuccess();
   return {
     success: true,
     patient: record,

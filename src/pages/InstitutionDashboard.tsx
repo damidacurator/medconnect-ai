@@ -53,7 +53,7 @@ import {
   Printer,
   CheckCheck
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, generateSecurePin, generateTempId } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, getAllConsultations } from '@/lib/supabase';
 
@@ -1938,7 +1938,7 @@ function ModulePatientsClients({
 
     const newRecord: PatientRecord = {
       id: crypto.randomUUID(),
-      pid: `PID-${Math.floor(100000 + Math.random() * 900000)}`,
+      pid: `PID-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`,
       name: newPatientName,
       age: Number(newPatientAge) || 30,
       gender: newPatientGender,
@@ -3612,7 +3612,7 @@ function OnboardDoctorModal({ isOpen, onClose, onAddDoctor }: OnboardDoctorModal
 
     const newDoctor: DoctorStaff = {
       id: crypto.randomUUID(),
-      docCode: `DOC-${Math.floor(1000 + Math.random() * 9000)}`,
+      docCode: `DOC-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`,
       name: name.startsWith('Dr.') ? name : `Dr. ${name}`,
       email,
       phone: phone || '+1 (555) 000-0000',
@@ -4037,9 +4037,9 @@ function ScheduleAppointmentModal({
     const doc = doctors.find(d => d.id === doctorId);
     const newAppointment: AppointmentRecord = {
       id: crypto.randomUUID(),
-      code: `APT-${Math.floor(1000 + Math.random() * 9000)}`,
+      code: `APT-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`,
       patientName,
-      patientPid: `PID-${Math.floor(100000 + Math.random() * 900000)}`,
+      patientPid: `PID-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`,
       doctorId: doc?.id || 'doc-1',
       doctorName: doc?.name || 'On-Duty Physician',
       department,

@@ -618,7 +618,9 @@ export function DoctorDashboard() {
       return;
     }
 
-    const randomSuffix = Math.random().toString(36).substring(2, 10).toUpperCase();
+    const randomSuffix = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()
+      : Date.now().toString(36).slice(-8).toUpperCase();
     const emrCode = `EMR-${randomSuffix}`;
 
     const newRecord: ConsultationRecord = {
@@ -958,15 +960,6 @@ export function DoctorDashboard() {
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
-              onClick={() => setIsUnlockModalOpen(true)}
-              className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold text-xs transition cursor-pointer"
-            >
-              <Key className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Access Patient via ID</span>
-              <span className="sm:hidden">PID</span>
-            </button>
-
-            <button
               onClick={() => {
                 if (patients.length === 0) {
                   setIsUnlockModalOpen(true);
@@ -977,7 +970,7 @@ export function DoctorDashboard() {
                 setConsultationStep(1);
                 setActiveTab('consultations');
               }}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 text-slate-950 font-semibold text-xs shadow-md shadow-teal-500/20 hover:brightness-110 transition"
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-slate-950 font-bold text-xs shadow-md shadow-teal-500/20 hover:brightness-110 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">New Consultation</span>
@@ -990,7 +983,7 @@ export function DoctorDashboard() {
                 window.location.href = '/';
               }}
               title="Sign Out"
-              className="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition cursor-pointer"
+              className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
