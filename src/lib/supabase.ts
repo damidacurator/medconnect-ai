@@ -1,5 +1,4 @@
 import { createClient } from '@supabase/supabase-js';
-import { generateTempId, normalizeInput, safeJsonParse } from '@/lib/utils';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://vynofomluylylbnhtvnq.supabase.co';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5bm9mb21sdXlseWxibmh0dm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MDI4NDgsImV4cCI6MjA5MTM3ODg0OH0.80PUb5BalvtN0PpjcWIbUnz9SmvVkdQ6NlshYzKLBjI';

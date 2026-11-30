@@ -5,7 +5,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
-import { generateTempId, normalizeInput, safeJsonParse } from '@/lib/utils';
+import { generateTempId, normalizeInput } from '@/lib/utils';
 
 export interface ChatMessage {
   id: string;

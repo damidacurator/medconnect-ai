@@ -3546,6 +3546,42 @@ function MessagesSection({
   const prevMessagesCountRef = useRef(0);
   const activePatientIdRef = useRef<string | undefined>(undefined);
 
+  const activePatient = (patients && patients.length > 0)
+    ? (patients.find((p: Patient) => p.id === selectedPatientId) || patients[0])
+    : null;
+  const patientMessages = Array.isArray(messages) ? messages : (activePatient ? (messages[activePatient.id] || []) : []);
+
+  const handleScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
+    isAtBottomRef.current = atBottom;
+  };
+
+  // Only auto-scroll when switching patient thread, initial load, or when a new message arrives and user is already at bottom
+  useEffect(() => {
+    if (!activePatient) return;
+    const isPatientSwitched = activePatientIdRef.current !== activePatient?.id;
+    activePatientIdRef.current = activePatient?.id;
+
+    const count = patientMessages.length;
+    const isNewMessage = count > prevMessagesCountRef.current;
+    const lastMsg = count > 0 ? patientMessages[count - 1] : null;
+    const isFromDoctor = lastMsg && (lastMsg.senderRole === 'doctor' || lastMsg.sender === 'doctor');
+
+    if (isPatientSwitched || prevMessagesCountRef.current === 0 || (isNewMessage && (isAtBottomRef.current || isFromDoctor))) {
+      setTimeout(() => {
+        if (messagesContainerRef.current) {
+          messagesContainerRef.current.scrollTo({
+            top: messagesContainerRef.current.scrollHeight,
+            behavior: isPatientSwitched ? 'auto' : 'smooth',
+          });
+        }
+      }, 50);
+    }
+    prevMessagesCountRef.current = count;
+  }, [patientMessages, activePatient?.id]);
+
   if (!patients || patients.length === 0) {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-[calc(100vh-140px)] flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md space-y-4">
@@ -3568,39 +3604,6 @@ function MessagesSection({
       </motion.div>
     );
   }
-
-  const activePatient = patients.find((p: Patient) => p.id === selectedPatientId) || patients[0];
-  const patientMessages = Array.isArray(messages) ? messages : (messages[activePatient?.id] || []);
-
-  const handleScroll = () => {
-    const el = messagesContainerRef.current;
-    if (!el) return;
-    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
-    isAtBottomRef.current = atBottom;
-  };
-
-  // Only auto-scroll when switching patient thread, initial load, or when a new message arrives and user is already at bottom
-  useEffect(() => {
-    const isPatientSwitched = activePatientIdRef.current !== activePatient?.id;
-    activePatientIdRef.current = activePatient?.id;
-
-    const count = patientMessages.length;
-    const isNewMessage = count > prevMessagesCountRef.current;
-    const lastMsg = count > 0 ? patientMessages[count - 1] : null;
-    const isFromDoctor = lastMsg && (lastMsg.senderRole === 'doctor' || lastMsg.sender === 'doctor');
-
-    if (isPatientSwitched || prevMessagesCountRef.current === 0 || (isNewMessage && (isAtBottomRef.current || isFromDoctor))) {
-      setTimeout(() => {
-        if (messagesContainerRef.current) {
-          messagesContainerRef.current.scrollTo({
-            top: messagesContainerRef.current.scrollHeight,
-            behavior: isPatientSwitched ? 'auto' : 'smooth',
-          });
-        }
-      }, 50);
-    }
-    prevMessagesCountRef.current = count;
-  }, [patientMessages, activePatient?.id]);
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="h-full flex-1 flex rounded-none sm:rounded-2xl bg-white/[0.03] border-0 sm:border border-white/10 backdrop-blur-md overflow-hidden relative">
