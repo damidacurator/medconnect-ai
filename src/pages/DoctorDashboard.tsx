@@ -2385,9 +2385,17 @@ function PatientRecordsSection({
           if (!a) {
             try {
               const cached = localStorage.getItem(`medconnect_patient_age_${prof.id}`) ||
-                localStorage.getItem(`medconnect_patient_age_${patient.id}`);
+                localStorage.getItem(`medconnect_patient_age_${patient.id}`) ||
+                localStorage.getItem(`vitalia_patient_age_${prof.id}`) ||
+                localStorage.getItem(`vitalia_patient_age_${patient.id}`);
               if (cached) a = parseInt(cached, 10);
             } catch { /* ignore */ }
+          }
+          if (!a && patient.age && patient.age > 0) {
+            a = patient.age;
+          }
+          if (!a && (patient.metadata as any)?.age) {
+            a = Number((patient.metadata as any).age);
           }
           const parsedA = a !== null && a !== undefined && !isNaN(Number(a)) ? Number(a) : null;
           const g = meta.gender || prof.gender || patient.gender || 'Not specified';
@@ -2404,19 +2412,23 @@ function PatientRecordsSection({
           if (g && g !== 'Not specified') patient.gender = g;
           if (b && b !== 'Not specified') patient.bloodGroup = b;
         } else if (isMounted) {
-          const cached = localStorage.getItem(`medconnect_patient_age_${patient.id}`);
+          const cached = localStorage.getItem(`medconnect_patient_age_${patient.id}`) ||
+            localStorage.getItem(`vitalia_patient_age_${patient.id}`);
           const cachedBlood = localStorage.getItem(`medconnect_patient_blood_${patient.id}`);
           const cachedGender = localStorage.getItem(`medconnect_patient_gender_${patient.id}`);
-          if (cached || cachedBlood || cachedGender) {
-            const parsedCachedAge = cached ? parseInt(cached, 10) : (patient.age > 0 ? patient.age : null);
-            setLiveDemographics({
-              age: parsedCachedAge,
-              gender: cachedGender || patient.gender,
-              bloodGroup: cachedBlood || patient.bloodGroup,
-            });
-            if (parsedCachedAge !== null) patient.age = parsedCachedAge;
-            if (cachedBlood) patient.bloodGroup = cachedBlood;
-          }
+          const fallbackAge = cached
+            ? parseInt(cached, 10)
+            : (patient.age > 0 ? patient.age : ((patient.metadata as any)?.age ? Number((patient.metadata as any).age) : null));
+          setLiveDemographics({
+            age: fallbackAge,
+            gender: cachedGender || patient.gender || 'Not specified',
+            bloodGroup: cachedBlood || patient.bloodGroup || 'Not specified',
+            phone: patient.phone,
+            email: patient.email,
+          });
+          if (fallbackAge !== null) patient.age = fallbackAge;
+          if (cachedBlood) patient.bloodGroup = cachedBlood;
+          if (cachedGender) patient.gender = cachedGender;
         }
       } catch (e) {
         console.warn('Error loading patient live demographics in doctor chart:', e);

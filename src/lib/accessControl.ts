@@ -1032,16 +1032,6 @@ export async function fetchDoctorUnlockedPatients(doctorId: string): Promise<any
         resolvedAge = Math.floor((Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
       }
     }
-    if (!resolvedAge) {
-      try {
-        const cachedAge = localStorage.getItem(`medconnect_patient_age_${profile.id}`);
-        if (cachedAge) resolvedAge = parseInt(cachedAge, 10);
-      } catch { /* ignore */ }
-    }
-    const finalAge = resolvedAge !== null && resolvedAge !== undefined && !isNaN(Number(resolvedAge)) ? Number(resolvedAge) : null;
-    const finalGender = meta.gender || profile.gender || 'Not specified';
-    const finalBlood = meta.blood_group || meta.bloodGroup || profile.blood_group || 'Not specified';
-
     let existingEntry = patientMap.get(profile.id);
     if (!existingEntry) {
       for (const [k, v] of patientMap.entries()) {
@@ -1052,6 +1042,20 @@ export async function fetchDoctorUnlockedPatients(doctorId: string): Promise<any
         }
       }
     }
+
+    if (!resolvedAge) {
+      try {
+        const cachedAge = localStorage.getItem(`medconnect_patient_age_${profile.id}`) ||
+          localStorage.getItem(`vitalia_patient_age_${profile.id}`);
+        if (cachedAge) resolvedAge = parseInt(cachedAge, 10);
+      } catch { /* ignore */ }
+    }
+    if (!resolvedAge && existingEntry?.age && existingEntry.age > 0) {
+      resolvedAge = existingEntry.age;
+    }
+    const finalAge = resolvedAge !== null && resolvedAge !== undefined && !isNaN(Number(resolvedAge)) ? Number(resolvedAge) : null;
+    const finalGender = meta.gender || profile.gender || 'Not specified';
+    const finalBlood = meta.blood_group || meta.bloodGroup || profile.blood_group || 'Not specified';
 
     const entry = {
       ...(existingEntry || {}),

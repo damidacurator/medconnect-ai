@@ -727,8 +727,6 @@ export async function updateProfile(
   if (updates.full_name !== undefined) updatePayload.full_name = updates.full_name;
   if (updates.phone !== undefined) updatePayload.phone = updates.phone;
   if (updates.avatar_url !== undefined) updatePayload.avatar_url = updates.avatar_url;
-  if (parsedAge !== null) updatePayload.age = parsedAge;
-  if (rawGender) updatePayload.gender = rawGender;
 
   // 1. Try targeted UPDATE (does not evaluate INSERT NOT-NULL constraints on missing columns)
   try {
@@ -943,9 +941,14 @@ export async function saveConsultationRecord(record: ConsultationRecord): Promis
     }
   }
 
-  // 4. Insert into dedicated Supabase tables (consultations, prescriptions)
+  // 4. Insert into dedicated Supabase tables (consultations, prescriptions, lab_orders, health_vitals)
   if (uuidRegex.test(realPatientId) && uuidRegex.test(realDoctorId)) {
     const consultationUuid = uuidRegex.test(enriched.id) ? enriched.id : crypto.randomUUID();
+    const payloadString = `<!--EMR_PAYLOAD:${encodeURIComponent(JSON.stringify(enriched))}:EMR_PAYLOAD-->`;
+    const combinedTreatmentPlan = enriched.treatmentPlan
+      ? `${enriched.treatmentPlan}\n\n${payloadString}`
+      : payloadString;
+
     try {
       await supabase.from('consultations').insert({
         id: consultationUuid,
@@ -953,9 +956,8 @@ export async function saveConsultationRecord(record: ConsultationRecord): Promis
         doctor_id: realDoctorId,
         chief_complaint: enriched.chiefComplaint || 'Clinical Consultation',
         diagnosis: Array.isArray(enriched.diagnoses) ? enriched.diagnoses.join(', ') : (enriched.diagnoses || 'General Assessment'),
-        treatment_plan: enriched.treatmentPlan || '',
+        treatment_plan: combinedTreatmentPlan,
         follow_up_date: enriched.followUpDate || null,
-        doctor_notes: JSON.stringify(enriched),
         status: 'completed',
         created_at: enriched.created_at,
         updated_at: enriched.created_at,
@@ -982,12 +984,103 @@ export async function saveConsultationRecord(record: ConsultationRecord): Promis
         console.warn('Supabase prescriptions table insert note:', rxErr);
       }
     }
+
+    if (enriched.labOrders && enriched.labOrders.length > 0) {
+      try {
+        const labRows = enriched.labOrders.map(l => ({
+          patient_id: realPatientId,
+          doctor_id: realDoctorId,
+          consultation_id: consultationUuid,
+          test_name: l.testName,
+          status: 'pending',
+        }));
+        await supabase.from('lab_orders').insert(labRows as any);
+      } catch (labErr) {
+        console.warn('Supabase lab_orders table insert note:', labErr);
+      }
+    }
+
+    if (enriched.vitals && (enriched.vitals.heartRate || enriched.vitals.bloodPressure || enriched.vitals.oxygenSaturation || enriched.vitals.temperature)) {
+      try {
+        let sysBp: number | null = null;
+        let diaBp: number | null = null;
+        if (enriched.vitals.bloodPressure) {
+          const parts = String(enriched.vitals.bloodPressure).split('/');
+          if (parts[0]) sysBp = parseInt(parts[0], 10) || null;
+          if (parts[1]) diaBp = parseInt(parts[1], 10) || null;
+        }
+        await supabase.from('health_vitals').insert({
+          patient_id: realPatientId,
+          heart_rate: enriched.vitals.heartRate ? parseInt(String(enriched.vitals.heartRate), 10) : null,
+          systolic_bp: sysBp,
+          diastolic_bp: diaBp,
+          oxygen_saturation: enriched.vitals.oxygenSaturation ? parseInt(String(enriched.vitals.oxygenSaturation), 10) : null,
+          temperature: enriched.vitals.temperature ? parseFloat(String(enriched.vitals.temperature)) : null,
+          notes: `Recorded during Consultation ${enriched.emrCode}`,
+        });
+      } catch (vitalsErr) {
+        console.warn('Supabase health_vitals insert note:', vitalsErr);
+      }
+    }
   }
 
   // 5. Broadcast custom event across all windows / tabs
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('medconnect:emr-updated', { detail: enriched }));
   }
+}
+
+export function parseConsultationRow(row: any, fallbackDoctorId = 'doc-1'): ConsultationRecord {
+  let parsedNotes: any = {};
+  let cleanPlan = row.treatment_plan || '';
+
+  if (row.treatment_plan && typeof row.treatment_plan === 'string' && row.treatment_plan.includes('<!--EMR_PAYLOAD:')) {
+    try {
+      const raw = row.treatment_plan.split('<!--EMR_PAYLOAD:')[1].split(':EMR_PAYLOAD-->')[0];
+      parsedNotes = JSON.parse(decodeURIComponent(raw));
+      cleanPlan = row.treatment_plan.split('<!--EMR_PAYLOAD:')[0].trim();
+    } catch {
+      try {
+        const raw = row.treatment_plan.split('<!--EMR_PAYLOAD:')[1].split(':EMR_PAYLOAD-->')[0];
+        parsedNotes = JSON.parse(raw);
+        cleanPlan = row.treatment_plan.split('<!--EMR_PAYLOAD:')[0].trim();
+      } catch { /* ignore */ }
+    }
+  } else if (row.doctor_notes) {
+    try {
+      if (typeof row.doctor_notes === 'string' && (row.doctor_notes.startsWith('{') || row.doctor_notes.startsWith('['))) {
+        parsedNotes = JSON.parse(row.doctor_notes);
+      }
+    } catch { /* ignore */ }
+  }
+
+  const recId = row.id || parsedNotes.id || crypto.randomUUID();
+  const patId = row.patient_id || parsedNotes.patientId || '';
+  const patPid = parsedNotes.pid || (patId ? `PID-${patId.replace(/-/g, '').slice(0, 9).toUpperCase()}` : 'PID-UNKNOWN');
+
+  return {
+    id: recId,
+    emrCode: parsedNotes.emrCode || row.emr_code || `EMR-${recId.replace(/-/g, '').slice(0, 8).toUpperCase()}`,
+    patientId: patId,
+    patientName: parsedNotes.patientName || row.patient_name || 'Patient',
+    pid: patPid,
+    doctorId: row.doctor_id || parsedNotes.doctorId || fallbackDoctorId,
+    doctorName: parsedNotes.doctorName || row.doctor_name || 'Attending Physician',
+    date: parsedNotes.date || (row.created_at ? row.created_at.split('T')[0] : new Date().toISOString().split('T')[0]),
+    chiefComplaint: parsedNotes.chiefComplaint || row.chief_complaint || '',
+    hpi: parsedNotes.hpi || '',
+    reviewOfSystems: parsedNotes.reviewOfSystems || [],
+    vitals: parsedNotes.vitals || row.vitals || {},
+    examinationFindings: parsedNotes.examinationFindings || '',
+    diagnoses: parsedNotes.diagnoses || (row.diagnosis ? row.diagnosis.split(', ') : ['General Health Assessment']),
+    differentialDiagnosis: parsedNotes.differentialDiagnosis || '',
+    treatmentPlan: cleanPlan || parsedNotes.treatmentPlan || '',
+    prescriptions: parsedNotes.prescriptions || row.prescriptions || [],
+    labOrders: parsedNotes.labOrders || row.lab_orders || [],
+    followUpDate: parsedNotes.followUpDate || row.follow_up_date || '',
+    followUpNotes: parsedNotes.followUpNotes || '',
+    created_at: row.created_at || parsedNotes.created_at || new Date().toISOString(),
+  };
 }
 
 export async function getPatientConsultations(patientId: string): Promise<ConsultationRecord[]> {
@@ -1029,31 +1122,9 @@ export async function getPatientConsultations(patientId: string): Promise<Consul
 
         if (!cErr && Array.isArray(cRows)) {
           for (const row of cRows) {
-            let parsedNotes: any = {};
-            try {
-              if (row.doctor_notes && (row.doctor_notes.startsWith('{') || row.doctor_notes.startsWith('['))) {
-                parsedNotes = JSON.parse(row.doctor_notes);
-              }
-            } catch { /* ignore */ }
-
-            const key = parsedNotes.emrCode || row.emr_code || row.id;
-            foundMap.set(key, {
-              id: row.id,
-              emrCode: parsedNotes.emrCode || row.emr_code || `EMR-${row.id.slice(0, 8).toUpperCase()}`,
-              patientId: row.patient_id,
-              patientName: parsedNotes.patientName || row.patient_name || 'Patient',
-              pid: parsedNotes.pid || `PID-${row.patient_id.replace(/-/g, '').slice(0, 9).toUpperCase()}`,
-              doctorId: row.doctor_id || 'doc-1',
-              doctorName: parsedNotes.doctorName || row.doctor_name || 'Attending Physician',
-              date: parsedNotes.date || (row.created_at ? row.created_at.split('T')[0] : new Date().toISOString().split('T')[0]),
-              chiefComplaint: parsedNotes.chiefComplaint || row.chief_complaint || '',
-              diagnoses: parsedNotes.diagnoses || (row.diagnosis ? row.diagnosis.split(', ') : ['General Health Assessment']),
-              treatmentPlan: parsedNotes.treatmentPlan || row.treatment_plan || row.doctor_notes || '',
-              prescriptions: parsedNotes.prescriptions || row.prescriptions || [],
-              labOrders: parsedNotes.labOrders || row.lab_orders || [],
-              vitals: parsedNotes.vitals || row.vitals || {},
-              created_at: row.created_at,
-            });
+            const parsed = parseConsultationRow(row);
+            const key = parsed.emrCode || parsed.id;
+            foundMap.set(key, parsed);
           }
         }
       } catch (err) {
@@ -1149,31 +1220,9 @@ export async function getDoctorConsultations(doctorId: string): Promise<Consulta
 
       if (!cErr && Array.isArray(cRows)) {
         for (const row of cRows) {
-          let parsedNotes: any = {};
-          try {
-            if (row.doctor_notes && (row.doctor_notes.startsWith('{') || row.doctor_notes.startsWith('['))) {
-              parsedNotes = JSON.parse(row.doctor_notes);
-            }
-          } catch { /* ignore */ }
-
-          const key = parsedNotes.emrCode || row.emr_code || row.id;
-          foundMap.set(key, {
-            id: row.id,
-            emrCode: parsedNotes.emrCode || row.emr_code || `EMR-${row.id.slice(0, 8).toUpperCase()}`,
-            patientId: row.patient_id,
-            patientName: parsedNotes.patientName || row.patient_name || 'Patient',
-            pid: parsedNotes.pid || `PID-${row.patient_id.replace(/-/g, '').slice(0, 9).toUpperCase()}`,
-            doctorId: row.doctor_id || doctorId,
-            doctorName: parsedNotes.doctorName || row.doctor_name || 'Attending Physician',
-            date: parsedNotes.date || (row.created_at ? row.created_at.split('T')[0] : new Date().toISOString().split('T')[0]),
-            chiefComplaint: parsedNotes.chiefComplaint || row.chief_complaint || '',
-            diagnoses: parsedNotes.diagnoses || (row.diagnosis ? row.diagnosis.split(', ') : ['General Health Assessment']),
-            treatmentPlan: parsedNotes.treatmentPlan || row.treatment_plan || row.doctor_notes || '',
-            prescriptions: parsedNotes.prescriptions || row.prescriptions || [],
-            labOrders: parsedNotes.labOrders || row.lab_orders || [],
-            vitals: parsedNotes.vitals || row.vitals || {},
-            created_at: row.created_at,
-          });
+          const parsed = parseConsultationRow(row, doctorId);
+          const key = parsed.emrCode || parsed.id;
+          foundMap.set(key, parsed);
         }
       }
     } catch (err) {
@@ -1245,24 +1294,9 @@ export async function getAllConsultations(): Promise<ConsultationRecord[]> {
 
     if (!error && Array.isArray(cRows)) {
       for (const row of cRows) {
-        const key = row.emr_code || row.id;
-        foundMap.set(key, {
-          id: row.id,
-          emrCode: row.emr_code || `EMR-${row.id.slice(0, 8).toUpperCase()}`,
-          patientId: row.patient_id,
-          patientName: row.patient_name || 'Patient',
-          pid: `PID-${row.patient_id.replace(/-/g, '').slice(0, 9).toUpperCase()}`,
-          doctorId: row.doctor_id || 'doc-1',
-          doctorName: row.doctor_name || 'Attending Physician',
-          date: row.created_at ? row.created_at.split('T')[0] : new Date().toISOString().split('T')[0],
-          chiefComplaint: row.chief_complaint || '',
-          diagnoses: row.diagnosis ? row.diagnosis.split(', ') : ['General Health Assessment'],
-          treatmentPlan: row.treatment_plan || '',
-          prescriptions: row.prescriptions || [],
-          labOrders: row.lab_orders || [],
-          vitals: row.vitals || {},
-          created_at: row.created_at,
-        });
+        const parsed = parseConsultationRow(row);
+        const key = parsed.emrCode || parsed.id;
+        foundMap.set(key, parsed);
       }
     }
   } catch { /* ignore */ }
