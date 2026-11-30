@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Activity,
@@ -447,11 +447,11 @@ export const Landing: React.FC = () => {
             <span>&copy; {new Date().getFullYear()} All rights reserved.</span>
           </div>
 
-          <div className="flex items-center space-x-6">
-            <span className="hover:text-cyan-400 cursor-pointer transition-colors">Privacy Policy</span>
-            <span className="hover:text-cyan-400 cursor-pointer transition-colors">HIPAA Compliance</span>
-            <span className="hover:text-cyan-400 cursor-pointer transition-colors">Terms of Service</span>
-            <span className="hover:text-cyan-400 cursor-pointer transition-colors">Support</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link to="/privacy" className="hover:text-cyan-400 transition-colors">Privacy Policy</Link>
+            <Link to="/privacy#lawful-basis" className="hover:text-cyan-400 transition-colors">HIPAA & NDPR Compliance</Link>
+            <Link to="/terms" className="hover:text-cyan-400 transition-colors">Terms of Service</Link>
+            <a href="mailto:support@medconnect-ai.com" className="hover:text-cyan-400 transition-colors">Support</a>
           </div>
         </div>
       </footer>

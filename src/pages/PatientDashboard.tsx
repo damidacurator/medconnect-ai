@@ -4125,6 +4125,37 @@ function SettingsSection({
         </div>
       </div>
 
+      {/* Legal & Regulatory Compliance */}
+      <div className="space-y-4 pt-2">
+        <h3 className="text-sm font-bold text-teal-400 uppercase tracking-wider">
+          Legal & Privacy Governance
+        </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-950/40 border border-slate-800">
+          <div>
+            <h4 className="text-xs font-bold text-slate-200">Patient Rights & Terms</h4>
+            <p className="text-[11px] text-slate-400">Review clinical terms, NDPA compliance, and zero-monetization pledge</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="/terms"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+            >
+              Terms of Service
+            </a>
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+            >
+              Privacy Policy
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* Data Export & Account Actions */}
       <div className="pt-4 border-t border-slate-800 space-y-3">
         <button

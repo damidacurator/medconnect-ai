@@ -3,6 +3,8 @@ import { Landing } from '@/pages/Landing';
 import { PatientDashboard } from '@/pages/PatientDashboard';
 import { DoctorDashboard } from '@/pages/DoctorDashboard';
 import { InstitutionDashboard } from '@/pages/InstitutionDashboard';
+import { TermsOfService } from '@/pages/TermsOfService';
+import { PrivacyPolicy } from '@/pages/PrivacyPolicy';
 import { NotFound } from '@/pages/NotFound';
 
 export function App() {
@@ -10,6 +12,8 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/patient/*" element={<PatientDashboard />} />
         <Route path="/patient" element={<PatientDashboard />} />
         <Route path="/doctor/*" element={<DoctorDashboard />} />

@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { GlassModal } from '@/components/shared/GlassModal';
+import { LegalModal } from '@/components/legal/LegalModal';
 import { supabase, signIn, signUp, resetPassword, signOut as sbSignOut, type UserRole } from '@/lib/supabase';
 import { cn, normalizeInput } from '@/lib/utils';
 
@@ -72,6 +73,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [emailSent, setEmailSent] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy'>('terms');
 
   // Form fields — name + email + password + confirm only
   const [fullName, setFullName] = useState('');
@@ -461,8 +464,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'signup' && (
                 <p className="text-xs text-slate-500 leading-relaxed pt-1">
                   By creating an account you agree to our{' '}
-                  <span className="text-cyan-400 underline cursor-pointer">Terms of Service</span> and acknowledge our{' '}
-                  <span className="text-cyan-400 underline cursor-pointer">Privacy Policy</span>. Your data is encrypted and handled in compliance with HIPAA & GDPR standards.
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLegalModalTab('terms');
+                      setLegalModalOpen(true);
+                    }}
+                    className="text-cyan-400 underline hover:text-cyan-300 cursor-pointer font-medium"
+                  >
+                    Terms of Service
+                  </button>{' '}
+                  and acknowledge our{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLegalModalTab('privacy');
+                      setLegalModalOpen(true);
+                    }}
+                    className="text-cyan-400 underline hover:text-cyan-300 cursor-pointer font-medium"
+                  >
+                    Privacy Policy
+                  </button>
+                  . Your data is encrypted and handled in compliance with NDPA & HIPAA standards.
                 </p>
               )}
             </motion.div>
@@ -510,6 +533,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
         </div>
       </div>
+
+      <LegalModal
+        isOpen={legalModalOpen}
+        onClose={() => setLegalModalOpen(false)}
+        initialTab={legalModalTab}
+      />
     </GlassModal>
   );
 };

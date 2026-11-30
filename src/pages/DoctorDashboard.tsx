@@ -4177,6 +4177,32 @@ function SettingsSection({ doctorProfile, showToast }: any) {
             </div>
             <span className="font-mono text-cyan-300">High Clinical Sensitivity</span>
           </div>
+
+          {/* Legal & Regulatory Compliance */}
+          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-white">Legal & Clinical Governance</p>
+              <p className="text-slate-400 text-[11px]">Review the platform's Clinical Terms of Service and Privacy Policy</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-teal-300 text-xs font-semibold transition"
+              >
+                Terms of Service
+              </a>
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-teal-300 text-xs font-semibold transition"
+              >
+                Privacy Policy
+              </a>
+            </div>
+          </div>
         </div>
 
         <div className="pt-4 border-t border-white/10 flex gap-3">
